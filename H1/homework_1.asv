@@ -1,0 +1,12 @@
+%% Cargamos imágenes
+im1=imread('Blispac1.tif');
+im2=imread('Blispac2.tif');
+figure,imshow(im1),title('Blispac1')
+figure,imshow(im2),title('Blispac2')
+
+%% 1. Obtenir la imatge diferència entre el patró i la imatge Blispac2, i comprovar si la falta d'aliniament entre les imatges pot portar problemes en el control de qualitat.
+
+%% 2. Obtenir la matriu de tranformació afí (T) que permeti alinear les dues imatges. Els valors de la matriu T s'hauran d'obtenir resolent les equacions pertinents, a partir de les coordenades de les pastilles en les imatges (podeu obtenir les coordenades de forma manual).
+
+%% 3. Transformar geomètricament una de les imatges per a que quedi alineada amb l'altra.
+(podeu usar la funció imwarp)
