@@ -10,6 +10,47 @@ figure,imshow(im2_gris),title('Blispac2')
 im3=im1-im2;
 figure, ax=axes;imshow(im3),title(ax, 'Imatge diferència')
 
+%%PORRITO
+[centros1, radio1] = imfindcircles(im1_gris, [15 30]);
+[centros2, radio2] = imfindcircles(im2_gris, [15 30]);
+
+s = size(centros1,1);
+min = -1;
+js = 1:s;
+centros2_alineados = zeros(s, 2);
+for i = 1:s
+    min = 1000000;
+    minj = 0;
+    for j = 1:s
+        x = centros1(i,1)-centros2(j,1);
+        y = centros1(i,2)-centros2(j,2);
+        dist = x*x + y*y;
+        if dist <= min
+           minj = j;
+           min = dist;
+        end
+    end
+    centros2_alineados(i,1) = centros2(minj,1);
+    centros2_alineados(i,2) = centros2(minj,2);
+end
+
+%centros2_alineados = centros2 - [centro_promedio_x, centro_promedio_y];
+
+showCenters(im1, centros1);
+showCenters(im2, centros2);
+showCenters(im2, centros2_alineados);
+
+% Calcula la matriz de transformación de translación
+tform = fitgeotform2d(centros2_alineados, centros1, 'affine');
+
+% Aplica la matriz de transformación a la imagen 2 para alinearla con la imagen 1
+imagen2_alineada = imwarp(im2, tform,OutputView=imref2d(size(im1)));
+figure,imshow(imagen2_alineada),title('transformed');
+
+resta=im1-imagen2_alineada;
+figure,imshow(resta),title('subtraction');
+%%FIN PORRITO
+
 %% 2. Obtenir la matriu de tranformació afí (T) que permeti alinear les dues imatges. Els valors de la matriu T s'hauran d'obtenir resolent les equacions pertinents, a partir de les coordenades de les pastilles en les imatges (podeu obtenir les coordenades de forma manual).
 c1 = centers(im1_gris);
 c2 = centers(im2_gris);
@@ -37,7 +78,7 @@ end
 showCenters(im1, c1);
 showCenters(im2, c2ord);
 
-T = estgeotform2d(c1,c2ord,"affine");
+T = estgeotform2d(c2ord, c1,"affine");
 center = affineOutputView(size(im2),T,"BoundsStyle","CenterOutput");
 im3=imwarp(im2,T,'OutputView',center);
 figure,imshow(im3),title('transformed');
