@@ -80,15 +80,15 @@ end
 %showCenters(im1, c1);
 %showCenters(im2, c2ord);
 
-<<<<<<< HEAD
+%<<<<<<< HEAD
 T = estgeotform2d(c2ord, c1,"affine");
 center = affineOutputView(size(im2),T,"BoundsStyle","CenterOutput");
 im3=imwarp(im2,T,'OutputView',center);
 figure,imshow(im3),title('transformed');
-=======
+%=======
 %[T] = estgeotform2d(c1,c2ord,"affine");
-[T] = fitgeotform2d(c1,c2ord,"affine");
->>>>>>> 98062bfe8e28048fdd65e4310dcf24f29481e664
+T1 = fitgeotform2d(c1,c2ord,"affine");
+%>>>>>>> 98062bfe8e28048fdd65e4310dcf24f29481e664
 
 center = affineOutputView(size(im2),T1,"BoundsStyle","SameAsInput");
 im4=imwarp(im1,T1,"OutputView",center);
