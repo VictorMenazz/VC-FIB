@@ -49,8 +49,11 @@ figure,imshow(imagen2_alineada),title('transformed');
 
 resta=im1-imagen2_alineada;
 figure,imshow(resta),title('subtraction');
+%%FIN PORRITO
 
 %% 2. Obtenir la matriu de tranformació afí (T) que permeti alinear les dues imatges. Els valors de la matriu T s'hauran d'obtenir resolent les equacions pertinents, a partir de les coordenades de les pastilles en les imatges (podeu obtenir les coordenades de forma manual).
+%close all;
+
 c1 = centers(im1_gris);
 c2 = centers(im2_gris);
 
@@ -74,16 +77,26 @@ for i = 1:s
     c2ord(i,2) = c2(minj,2);
 end
 
-showCenters(im1, c1);
-showCenters(im2, c2ord);
+%showCenters(im1, c1);
+%showCenters(im2, c2ord);
 
+<<<<<<< HEAD
 T = estgeotform2d(c2ord, c1,"affine");
 center = affineOutputView(size(im2),T,"BoundsStyle","CenterOutput");
 im3=imwarp(im2,T,'OutputView',center);
 figure,imshow(im3),title('transformed');
+=======
+%[T] = estgeotform2d(c1,c2ord,"affine");
+[T] = fitgeotform2d(c1,c2ord,"affine");
+>>>>>>> 98062bfe8e28048fdd65e4310dcf24f29481e664
 
-im4=im1-im3;
-figure,imshow(im4),title('subtraction');
+center = affineOutputView(size(im2),T1,"BoundsStyle","SameAsInput");
+im4=imwarp(im1,T1,"OutputView",center);
+
+%figure,imshow(im4),title('transformed');
+
+im5=im2-im4;
+figure,imshow(im5),title('subtraction');
 
 function c = centers(im)
     bw = imbinarize(double(im)/255,0.5);
