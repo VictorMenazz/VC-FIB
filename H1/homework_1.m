@@ -7,7 +7,7 @@ figure,imshow(im1_gris),title('Blispac1')
 figure,imshow(im2_gris),title('Blispac2')
 
 %% 1. Obtenir la imatge diferència entre el patró i la imatge Blispac2, i comprovar si la falta d'aliniament entre les imatges pot portar problemes en el control de qualitat.
-im3=im1-im2;
+im3=imabsdiff(im1,im2);
 figure, ax=axes;imshow(im3),title(ax, 'Imatge diferència')
 
 %%PORRITO
@@ -47,7 +47,7 @@ tform = fitgeotform2d(centros2_alineados, centros1, 'affine');
 imagen2_alineada = imwarp(im2, tform,OutputView=imref2d(size(im1)));
 figure,imshow(imagen2_alineada),title('transformed');
 
-resta=im1-imagen2_alineada;
+resta=imabsdiff(im1,imagen2_alineada);
 figure,imshow(resta),title('subtraction');
 %%FIN PORRITO
 
@@ -80,15 +80,14 @@ end
 %showCenters(im1, c1);
 %showCenters(im2, c2ord);
 
-%<<<<<<< HEAD
-T = estgeotform2d(c2ord, c1,"affine");
-center = affineOutputView(size(im2),T,"BoundsStyle","CenterOutput");
-im3=imwarp(im2,T,'OutputView',center);
-figure,imshow(im3),title('transformed');
-%=======
+
+%T = estgeotform2d(c2ord, c1,"affine");
+%center = affineOutputView(size(im2),T,"BoundsStyle","CenterOutput");
+%im3=imwarp(im2,T,'OutputView',center);
+%figure,imshow(im3),title('transformed');
+
 %[T] = estgeotform2d(c1,c2ord,"affine");
-T1 = fitgeotform2d(c1,c2ord,"affine");
-%>>>>>>> 98062bfe8e28048fdd65e4310dcf24f29481e664
+T1 = fitgeotform2d(c1,c2ord,"pwl");
 
 center = affineOutputView(size(im2),T1,"BoundsStyle","SameAsInput");
 im4=imwarp(im1,T1,"OutputView",center);
