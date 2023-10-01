@@ -17,12 +17,16 @@ im3_gray=rgb2gray(im3);
 im_errores = (im3_gray < umbral_superior) & (im3_gray > umbral_inferior);
 figure,imshow(im_errores),title('Buscamos errores');
 
-[c,] = imfindcircles(imagen_binaria, [15 30]);
+[c,] = imfindcircles(im_errores, [10 40]);
 
 if ~isempty(c)
-    disp('Se detectaron pastillas defectuosas.');
+    if size(c,1) > 9
+        disp('Detecto más pastillas de las que debería. Alinea mejor la imagen!!');
+    else
+        disp('Se detectaron pastillas defectuosas.');
+    end
 else
-    disp('No logro detectar errores en las pastillas por la falta de alineación');
+    disp('Todo correcto!');
 end
 
 %% 2. Obtenir la matriu de tranformació afí (T) que permeti alinear les dues imatges. Els valors de la matriu T s'hauran d'obtenir resolent les equacions pertinents, a partir de les coordenades de les pastilles en les imatges (podeu obtenir les coordenades de forma manual).
@@ -69,8 +73,8 @@ end
 % end
 
 % Obtenemos el centro de todas las circunferencias de las imágenes
-[centros1, radio1] = imfindcircles(im1_gris, [15 30]);
-[centros2, radio2] = imfindcircles(im2_gris, [15 30]);
+[centros1, radio1] = imfindcircles(im1_gris, [10 40]);
+[centros2, radio2] = imfindcircles(im2_gris, [10 40]);
 
 % Encontramos las distancias entre los puntos que deben de coincidir de las
 %imágenes.
@@ -117,10 +121,12 @@ figure,imshow(resta_gris),title('subtraction gris');
 imagen_binaria = (resta_gris < umbral_superior) & (resta_gris > umbral_inferior);
 figure,imshow(imagen_binaria),title('Encontramos defectos');
 
-[c,] = imfindcircles(imagen_binaria, [15 30]);
+[c,] = imfindcircles(imagen_binaria, [10 40]);
 
 if ~isempty(c)
     disp('Se detectaron pastillas defectuosas.');
+    % Mostramos las pastillas defectuosas
+    showCenters(imagen_binaria, c);
 end
 
 % Declaración de la función creada
