@@ -1,36 +1,35 @@
 %% Cargamos la imagen
 im=imread('rabbit.jpg');
-imshow(im)
+figure, ax=axes; imshow(im),title(ax,'Imagen original')
 
+%% Obtenir una imatge binària de contorns a partir de la imatge resultat del filtratge laplacià fet a classe . Cal mostrar els passos per zero del laplacià
 lap=[0,1,0;1,-4,1;0,1,0];
 im_lap=imfilter(double(im),lap);
 figure, ax=axes; imshow(im_lap,[]),title(ax,'Laplaciano')
 %improfile
 
-
+%% Buscamos los pasos por cero haciendo uso de bucles
 [r,c]=size(im_lap);
-im_zeroy = zeros(size(im_lap));
-for i = 1:r
-    for j = 1:(c-1)
-        im_zeroy(i, j) = (im_lap(i,j)*im_lap(i,j+1) < 0);
-    end
-end
-im_zerox = zeros(size(im_lap));
-for j = 1:c
-    for i = 1:(r-1)
-        im_zerox(i, j) = (im_lap(i,j)*im_lap(i+1,j) < 0);
+im_zero = zeros(size(im_lap));
+for i = 1:r-1
+    for j = 1:c-1
+        if (im_lap(i, j) * im_lap(i+1, j) < 0 || ...
+            im_lap(i, j) * im_lap(i, j+1) < 0)
+            im_zero(i, j) = 255; % Edge detected
+        end
     end
 end
 
+figure, ax=axes; imshow(im_zero),title(ax,'Zerocross')
 
-figure, ax=axes; imshow(im_zerox + im_zeroy),title(ax,'Zerocross')
-
+%% Buscamos los pasos por cero de forma matricial
 im_zerox_mat = (im_lap(1:r-1,:).*im_lap(2:r,:)) < 0;
 im_zeroy_mat = (im_lap(:,1:c-1).*im_lap(:,2:c)) < 0;
 im_zero_mat = im_zerox_mat(:,1:c-1) + im_zeroy_mat(1:r-1,:);
 
 figure, ax=axes; imshow(im_zero_mat),title(ax,'Zerocross matricial')
 
+%% Calculamos gradientes y binarizamos
 Sy=fspecial('sobel')/4;
 Sx=Sy';
 im=double(im);
@@ -38,16 +37,13 @@ Gx=imfilter(im,Sx);
 Gy=imfilter(im,Sy);
 mod=sqrt(Gx.^2+Gy.^2);
 norm=imbinarize(mod, 20);
-figure, ax=axes; imshow(norm),title(ax,'gradiente con threshold')
+figure, ax=axes; imshow(norm),title(ax,'Gradiente con threshold')
 
-figure, ax=axes; imshow(norm(1:r-1,1:c-1) & im_zero_mat),title(ax,'zerocross & gradiente');
+%% Resultados
+figure, ax=axes; imshow(norm & im_zero),title(ax,'Zerocross con bucles & gradiente');
+figure, ax=axes; imshow(norm(1:r-1,1:c-1) & im_zero_mat),title(ax,'Zerocross con operaciones matriciales & gradiente');
 
-
-
-%hay que buscar los pasos por cero de esa imagen con la segunda derivada
-%para sacar bien el contorno. Sacamos el filtro de paso por cero y lo
-%combinamos con técnicas de gradiente.
-
+%% TRABAJO REALIZADO EN CLASE
 %% Calculamos la Derivada de Gaussiano
 aux=fspecial('gaussian',5,1);
 dog=aux(1:3,:)-aux(3:5,:);
