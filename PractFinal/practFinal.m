@@ -1,9 +1,9 @@
 %% Apple
 %% Selección de imágenes de entrenamiento
-apple1=imread('2.jpg');
-apple2=imread('5.jpg');
-apple3=imread('10.jpg');
-apple4=imread('13.jpg');
+apple1=imread('14.jpg');
+apple2=imread('51.jpg');
+apple3=imread('24.jpg');
+apple4=imread('27.jpg');
 figure, ax=axes; imshow(apple1), title(ax, 'Apple 1')
 figure, ax=axes; imshow(apple2), title(ax, 'Apple 2')
 figure, ax=axes; imshow(apple3), title(ax, 'Apple 3')
