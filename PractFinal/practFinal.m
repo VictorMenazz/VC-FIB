@@ -63,35 +63,65 @@ figure, ax=axes; plot(vis_2), title(ax, 'Cell 16x16')
 figure, ax=axes; plot(vis_3), title(ax, 'Cell 64x64')
 figure, ax=axes; bar(hog_3), title(ax, 'Hog')
 
-%% Circunferencias??
+%% Keypoints
+apple1grey=rgb2gray(apple1);
+apple2grey=rgb2gray(apple2);
+apple3grey=rgb2gray(apple3);
+apple4grey=rgb2gray(apple4);
+
+% Detección de las keypoints
+kp_apple1=detectSIFTFeatures(apple1grey);
+kp_apple2=detectSIFTFeatures(apple2grey);
+kp_apple3=detectSIFTFeatures(apple3grey);
+kp_apple4=detectSIFTFeatures(apple4grey);
+
+figure, ax=axes; imshow(apple1grey), title(ax, '100 keypoints apple 1')
+hold on
+plot(selectStrongest(kp_apple1,100))
+
+figure, ax=axes; imshow(apple2grey), title(ax, '100 keypoints apple 2')
+hold on
+plot(selectStrongest(kp_apple2,100))
+
+figure, ax=axes; imshow(apple3grey), title(ax, '100 keypoints apple 3')
+hold on
+plot(selectStrongest(kp_apple3,100))
+
+figure, ax=axes; imshow(apple4grey), title(ax, '100 keypoints apple 4')
+hold on
+plot(selectStrongest(kp_apple4,100))
+
+
+%% Circunferencias
 
 % Sacamos el contorno
-cont=edge(apple1,'canny');
+cont=edge(apple1grey,'canny');
 figure, ax=axes; imshow(cont), title(ax, 'Contornos de canny')
 
 % Calculamos circunferencias más repetidas
 [files, cols]=find(cont);
-[rim,cim]=size(im);
-t_hough=zeros(size(im));
-for i=1:size(files)
+[rim,cim]=size(apple1grey);
+t_hough=zeros(size(apple1grey));
+for i =1:size(files)
     fila=files(i);
     col=cols(i);
-    r=58;
-    for a=max(fila-r,1):min(fila+r,rim)
-        b = round(-sqrt(r^2 - (fila-a)^2) + col); % raiz cuadrada negativa
-        if (b >= 1 && b <= cim)
-            t_hough(a,b) = t_hough(a,b) + 1;
-        end
-        b = round(sqrt(r^2 - (fila-a)^2) + col); % raiz cuadrara positiva 
-        if (b >= 1 && b <= cim)
-            t_hough(a,b) = t_hough(a,b) + 1;
+    for r = 5:70
+        for a = max(fila-r,1):min(fila+r,rim)
+            b = round(-sqrt(r^2 - (fila-a)^2) + col); % raiz cuadrada negativa
+            if (b >= 1 && b <= cim)
+                t_hough(a,b) = t_hough(a,b) + 1;
+            end
+            b = round(sqrt(r^2 - (fila-a)^2) + col); % raiz cuadrara positiva 
+            if (b >= 1 && b <= cim)
+                t_hough(a,b) = t_hough(a,b) + 1;
+            end
         end
     end
 end
 
 figure, ax=axes; mesh(t_hough), title(ax, 'Transformada de Hough')
 [cy,cx]=find(t_hough==max(t_hough(:)));
-figure, ax=axes; imshow(im), title(ax, 'Circunferencia más repetida')
+figure, ax=axes; imshow(apple1grey), title(ax, 'Circunferencia más repetida')
 hold on
 viscircles([cx,cy],58,'Edgecolor','g');
 
