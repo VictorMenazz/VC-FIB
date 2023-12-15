@@ -1,97 +1,126 @@
 %% Apple
 %% Selección de imágenes de entrenamiento
-apple1=imread('14.jpg');
-apple2=imread('51.jpg');
-apple3=imread('24.jpg');
-apple4=imread('27.jpg');
-figure, ax=axes; imshow(apple1), title(ax, 'Apple 1')
-figure, ax=axes; imshow(apple2), title(ax, 'Apple 2')
-figure, ax=axes; imshow(apple3), title(ax, 'Apple 3')
-figure, ax=axes; imshow(apple4), title(ax, 'Apple 4')
+% Specify the folder containing your images
+folderPath = 'C:\Users\victo\Desktop\VC-FIB\PractFinal\Apple';
 
-%% Probamos histogramas
-Nbins=16;
-h1=histogram_full(apple1, Nbins);
-h2=histogram_full(apple2, Nbins);
-h3=histogram_full(apple3, Nbins);
-h4=histogram_full(apple4, Nbins);
+% Get a list of all image files in the folder
+imageFiles = dir(fullfile(folderPath, '*.jpg'));  % Change '*.jpg' to the desired file extension
 
-sim=zeros(3,1);
-aux=min(h1,h2);
-sim(1)=sum(aux(:));
-aux=min(h1,h3);
-sim(2)=sum(aux(:));
-aux=min(h1,h4);
-sim(3)=sum(aux(:));
+% Initialize a cell array to store the images
+apple = cell(1, numel(imageFiles));
 
-figure, ax=axes; bar(sim), title(ax, 'Resultado')
+% Loop through each image file and read the image
+for i = 1:numel(imageFiles)
+    % Build the full file path
+    imagePath = fullfile(folderPath, imageFiles(i).name);
+    
+    % Read the image
+    img = imread(imagePath);
+    
+    % Store the image in the cell array
+    apple{i} = img;
+end
 
-%% Dirección de los gradientes
-im=double(apple1);
-sob=fspecial('sobel')/4;
-Gx=imfilter(im,sob);
-Gy=imfilter(im,sob');
-dir=atan2(Gy,Gx);
-%Creamos imagen entre 0 y 254 para luego usar el 255 para los pixeles con
-%gradiente que no nos interesan
-dir2=uint8(254*(dir+pi)/2/pi);
-figure, ax=axes; imshow(dir2), title(ax, 'Imagen dirección del gradiente')
-colormap hsv
-colorbar
+% Specify the folder containing your images
+folderPath = 'C:\Users\victo\Desktop\VC-FIB\PractFinal\NotApple';
 
-mod=sqrt(Gx.^2+Gy.^2);
-mask=mod>40;
+% Get a list of all image files in the folder
+imageFiles = dir(fullfile(folderPath, '*.jpg'));  % Change '*.jpg' to the desired file extension
 
-dir3=dir2;
-dir3(~mask)=255;
-figure, ax=axes; imshow(dir3, []), title(ax, 'Dirección de los gradientes importantes')
-colormap hsv
-colorbar
+% Initialize a cell array to store the images
+not_apple = cell(1, numel(imageFiles));
 
-h2=imhist(dir3);
-figure, ax=axes; plot(h2(1:254)), title(ax, 'Histograma de direcciones limpio (Histograma de orientaciones)')
+% Loop through each image file and read the image
+for i = 1:numel(imageFiles)
+    % Build the full file path
+    imagePath = fullfile(folderPath, imageFiles(i).name);
+    
+    % Read the image
+    img = imread(imagePath);
+    
+    % Store the image in the cell array
+    not_apple{i} = img;
+end
+
+apple_train={apple{1,:},  not_apple{1,:}};
 
 %% HOGs
-im=double(apple1);
-[hog_1,vis_1]=extractHOGFeatures(im,'CellSize',[8,8]);
-figure, ax=axes; plot(vis_1), title(ax, 'Cell 8x8')
+[rows, col] = size(apple_train);
+hogs=zeros(col,324);
+for i = 1:col
+    im=double(apple_train{1,i});
+    [hogs(i,:),vis_apple]=extractHOGFeatures(im,'CellSize',[64,64]);
+    figure, ax=axes; plot(vis_apple), title(ax, 'Cell 16x16')
+end
 
-[hog_2,vis_2]=extractHOGFeatures(im,'CellSize',[16,16]);
-figure, ax=axes; plot(vis_2), title(ax, 'Cell 16x16')
+train=zeros(col,325);
+train(:,1:324)=hogs;
+train(1:35,325)=1; % apple
+train(36:70,325)=0; % not apple
 
-[hog_3,vis_3]=extractHOGFeatures(im,'CellSize',[64,64]);
-figure, ax=axes; plot(vis_3), title(ax, 'Cell 64x64')
-figure, ax=axes; bar(hog_3), title(ax, 'Hog')
+%% Dirección de los gradientes
+hist=zeros(col,256);
+for i = 1:col
+    im=double(apple_train{1,i});
+    sob=fspecial('sobel')/4;
+    Gx=imfilter(im,sob);
+    Gy=imfilter(im,sob');
+    dir=atan2(Gy,Gx);
+    %Creamos imagen entre 0 y 254 para luego usar el 255 para los pixeles con
+    %gradiente que no nos interesan
+    dir2=uint8(254*(dir+pi)/2/pi);
+    % figure, ax=axes; imshow(dir2), title(ax, 'Imagen dirección del gradiente')
+    % colormap hsv
+    % colorbar
+    
+    mod=sqrt(Gx.^2+Gy.^2);
+    mask=mod>40;
+    
+    dir3=dir2;
+    dir3(~mask)=255;
+    % figure, ax=axes; imshow(dir3, []), title(ax, 'Dirección de los gradientes importantes')
+    % colormap hsv
+    % colorbar
+    
+    hist(i,:)=imhist(dir3);
+    % figure, ax=axes; plot(h2(1:254)), title(ax, 'Histograma de direcciones limpio (Histograma de orientaciones)')
+end
 
+hist_train=zeros(col,257);
+hist_train(:,1:256)=hist;
+hist_train(1:35,257)=1; % apple
+hist_train(36:70,257)=0; % not apple
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% NOT USING
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Probamos histogramas de colores
+Nbins=16;
+apple1=imread('Apple/2.jpg');
+h1=histogram_full(apple1, Nbins);
 %% Keypoints
-apple1grey=rgb2gray(apple1);
-apple2grey=rgb2gray(apple2);
-apple3grey=rgb2gray(apple3);
-apple4grey=rgb2gray(apple4);
+feat_apple=[];
+for i = 1:col
+    applegrey=rgb2gray(apple_train{1,i});
 
-% Detección de las keypoints
-kp_apple1=detectSIFTFeatures(apple1grey);
-kp_apple2=detectSIFTFeatures(apple2grey);
-kp_apple3=detectSIFTFeatures(apple3grey);
-kp_apple4=detectSIFTFeatures(apple4grey);
+    % Detección de las keypoints
+    kp_apple=detectSIFTFeatures(applegrey);
+    % figure, ax=axes; imshow(applegrey), title(ax, '100 keypoints')
+    % hold on
+    % plot(selectStrongest(kp_apple(i),100))
 
-figure, ax=axes; imshow(apple1grey), title(ax, '100 keypoints apple 1')
-hold on
-plot(selectStrongest(kp_apple1,100))
+    [feat_ap, kp_apple]=extractFeatures(applegrey, kp_apple);
+    feat_apple=[feat_apple; feat_ap];
+end
 
-figure, ax=axes; imshow(apple2grey), title(ax, '100 keypoints apple 2')
-hold on
-plot(selectStrongest(kp_apple2,100))
+kp_train=zeros(col,325);
+kp_train(:,1:324)=hogs;
+kp_train(1:35,325)=1; % apple
+kp_train(36:70,325)=0; % not apple
 
-figure, ax=axes; imshow(apple3grey), title(ax, '100 keypoints apple 3')
-hold on
-plot(selectStrongest(kp_apple3,100))
-
-figure, ax=axes; imshow(apple4grey), title(ax, '100 keypoints apple 4')
-hold on
-plot(selectStrongest(kp_apple4,100))
-
-
+%% CORNERS
+corners = detectHarrisFeatures(im);
+[features,valid_corners] = extractFeatures(im,corners);
 %% Circunferencias
 
 % Sacamos el contorno
