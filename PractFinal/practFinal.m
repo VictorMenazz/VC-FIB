@@ -1,62 +1,27 @@
-%% Apple
+%%
+
 %% Selección de imágenes de entrenamiento
-% Specify the folder containing your images
-folderPath = '.\PractFinal\Apple';
 
-% Get a list of all image files in the folder
-imageFiles = dir(fullfile(folderPath, '*.jpg'));  % Change '*.jpg' to the desired file extension
+%folders = ["Apple" "BLACKBERRY" "Cisco Systems" "Daewoo Electronics" "hp" "IBM" "Intel" "motorola"];
+folders = ["PractFinal\Apple" "PractFinal\NotApple"];
+features = [];
 
-% Initialize a cell array to store the images
-apple = cell(1, numel(imageFiles));
-
-% Loop through each image file and read the image
-for i = 1:numel(imageFiles)
-    % Build the full file path
-    imagePath = fullfile(folderPath, imageFiles(i).name);
-    
-    % Read the image
-    img = imread(imagePath);
-    
-    % Store the image in the cell array
-    apple{i} = img;
+for i = 1:size(folders,2)
+    imageFiles = dir(fullfile(folders(i), '*.jpg'));
+    nFiles = size(imageFiles);
+    nFeat = size(features,1);
+    for j = 1:nFiles
+        featIdx = nFeat + j;
+        path = fullfile(folders(i), imageFiles(j).name);
+        im = imread(path);
+        im = double(im);
+        feats = extractHOGFeatures(im,'CellSize',[64,64]);
+        sFeats = size(feats,2);
+        features(featIdx,1:sFeats) = feats;
+        features(featIdx,sFeats) = i;
+    end
 end
 
-% Specify the folder containing your images
-folderPath = '.\PractFinal\NotApple';
-
-% Get a list of all image files in the folder
-imageFiles = dir(fullfile(folderPath, '*.jpg'));  % Change '*.jpg' to the desired file extension
-
-% Initialize a cell array to store the images
-not_apple = cell(1, numel(imageFiles));
-
-% Loop through each image file and read the image
-for i = 1:numel(imageFiles)
-    % Build the full file path
-    imagePath = fullfile(folderPath, imageFiles(i).name);
-    
-    % Read the image
-    img = imread(imagePath);
-    
-    % Store the image in the cell array
-    not_apple{i} = img;
-end
-
-apple_train={apple{1,:},  not_apple{1,:}};
-
-%% HOGs
-[rows, col] = size(apple_train);
-hogs=zeros(col,324);
-for i = 1:col
-    im=double(apple_train{1,i});
-    [hogs(i,:),vis_apple]=extractHOGFeatures(im,'CellSize',[64,64]);
-    % figure, ax=axes; plot(vis_apple), title(ax, 'Cell 16x16')
-end
-
-train=zeros(col,325);
-train(:,1:324)=hogs;
-train(1:35,325)=1; % apple
-train(36:70,325)=0; % not apple
 
 %% Dirección de los gradientes
 hist=zeros(col,256);
