@@ -1,8 +1,5 @@
-%%
-
-%% Selección de imágenes de entrenamiento
-
-%folders = ["Apple" "BLACKBERRY" "Cisco Systems" "Daewoo Electronics" "hp" "IBM" "Intel" "motorola"];
+%% Creación diferentes modelos
+%folders = ["PractFinal\Apple" "PractFinal\BLACKBERRY" "PractFinal\CiscoSystems" "PractFinal\DaewooElectronics" "PractFinal\hp" "PractFinal\IBM" "PractFinal\Intel" "PractFinal\motorola"];
 folders = ["PractFinal\Apple" "PractFinal\NotApple"];
 features = [];
 
@@ -16,12 +13,61 @@ for i = 1:size(folders,2)
         im = imread(path);
         im = double(im);
         feats = extractHOGFeatures(im,'CellSize',[64,64]);
-        sFeats = size(feats,2);
-        features(featIdx,1:sFeats) = feats;
-        features(featIdx,sFeats) = i;
+        im_g = rgb2gray(im);
+        LBPfeats = extractLBPFeatures(im_g);
+        % sFeats = size(feats,2);
+        % s1Feats = size(LBPfeats,2);
+        % features(featIdx,1:sFeats) = feats;
+        % features(featIdx,sFeats+1:s1Feats) = LBPfeats;
+        % features(featIdx,s1Feats+1) = i;
+        combinedFeats = [feats, LBPfeats];
+        combinedFeats(end+1) = i;
+        sCombFeats=size(combinedFeats,2);
+        features(featIdx, 1:sCombFeats) = combinedFeats;
     end
 end
 
+% Perform linear discriminant analysis
+ldaModel_apple = fitcdiscr(features(:, 1:end-1), features(:, end));
+
+% Predict class labels for the training data
+predictedLabels = predict(ldaModel_apple, features(:, 1:end-1));
+
+svmModel = fitcsvm(features(:, 1:end-1), features(:, end));
+%for multiclass --> fitcecoc
+
+% Make predictions (you can use this on the training set or a new set)
+predictions = predict(svmModel, features(:, 1:end-1));
+
+testdata=[];
+imageFiles = dir(fullfile("PractFinal\extracted_ROIs4", '*.png'));
+nFiles = size(imageFiles);
+nFeat = size(testdata,1);
+for j = 1:nFiles
+    featIdx = nFeat + j;
+    path = fullfile("PractFinal\extracted_ROIs4", imageFiles(j).name);
+    im = imread(path);
+    im = double(im);
+    [feats, vis] = extractHOGFeatures(im,'CellSize',[64,64]);
+    figure, ax=axes; plot(vis), title(ax, 'HOG 64')
+    im_g = rgb2gray(im);
+    LBPfeats = extractLBPFeatures(im_g);
+    % s1Feats = size(LBPfeats,2);  
+    % sFeats = size(feats,2);
+    % testdata(featIdx,1:sFeats) = feats;
+    % testdata(featIdx,sFeats+1:s1Feats) = LBPfeats;
+    combinedFeats = [feats, LBPfeats];
+    combinedFeats(end+1) = i;
+    sCombFeats=size(combinedFeats,2);
+    testdata(featIdx, 1:sCombFeats) = combinedFeats;
+end
+
+% Predict class labels for the training data
+[predictedLabelsTEST, posterior] = predict(ldaModel_apple, testdata);
+[predictsmv, posteriorsvm] = predict(svmModel, testdata);
+
+% Extract the coefficients of the linear decision boundary
+coefficients = ldaModel_apple.Coeffs(1, 2).Linear;
 
 %% Dirección de los gradientes
 hist=zeros(col,256);
@@ -63,71 +109,6 @@ hist_train(36:70,257)=0; % not apple
 Nbins=16;
 apple1=imread('Apple/2.jpg');
 h1=histogram_full(apple1, Nbins);
-
-%% Keypoints
-% Number of images
-col = 70;
-
-% Initialize arrays to store feature information
-feat_apple = cell(col, 1);  % Use cell array to handle variable feature sizes
-labels = zeros(col, 1);  % Initialize labels array
-
-% Loop through each image file
-for i = 1:col
-    applegrey = rgb2gray(apple_train{1, i});
-
-    % Detección de las keypoints
-    kp_apple = detectSIFTFeatures(applegrey);
-
-    % Extract SIFT features
-    [feat_ap, kp_apple] = extractFeatures(applegrey, kp_apple);
-
-    % Store features and labels
-    feat_apple{i} = feat_ap;
-
-    % Set label based on the condition (e.g., first 35 images are apples)
-    if i <= 35
-        labels(i) = 1;  % Apple
-    else
-        labels(i) = 0;  % Not Apple
-    end
-end
-
-% Find the maximum number of features across all images
-maxFeatures = max(cellfun(@(x) size(x, 2), feat_apple));
-
-% Pad feature matrices with NaNs to have the same number of columns
-feat_matrix = cell2mat(cellfun(@(x) [x, nan(size(x, 1), maxFeatures - size(x, 2))], feat_apple, 'UniformOutput', false));
-
-% Combine features and labels into a single matrix
-kp_train = [feat_matrix, labels];
-
-% Now you can use kp_train for training a classifier
-% For example, using a Support Vector Machine (SVM)
-svmModel = fitcsvm(kp_train(:, 1:end-1), kp_train(:, end));
-
-% Make predictions (you can use this on the training set or a new set)
-predictions = predict(svmModel, kp_train(:, 1:end-1));
-%% Keypoints
-feat_apple=[];
-for i = 1:col
-    applegrey=rgb2gray(apple_train{1,i});
-
-    % Detección de las keypoints
-    kp_apple=detectSIFTFeatures(applegrey);
-    % figure, ax=axes; imshow(applegrey), title(ax, '100 keypoints')
-    % hold on
-    % plot(selectStrongest(kp_apple(i),100))
-
-    [feat_ap, kp_apple]=extractFeatures(applegrey, kp_apple);
-    feat_apple=[feat_apple; feat_ap];
-end
-
-kp_train=zeros(col,101);
-kp_train(:,1:100)=feat_apple;
-kp_train(1:35,101)=1; % apple
-kp_train(36:70,101)=0; % not apple
-
 %% CORNERS
 for i = 1:col
     applegrey=rgb2gray(apple_train{1,i});
@@ -135,7 +116,6 @@ for i = 1:col
     [features,valid_corners] = extractFeatures(applegrey,corners);
 end
 %% Circunferencias
-
 % Sacamos el contorno
 cont=edge(apple1grey,'canny');
 figure, ax=axes; imshow(cont), title(ax, 'Contornos de canny')
