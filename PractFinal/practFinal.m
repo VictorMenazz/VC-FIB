@@ -1,7 +1,11 @@
 %% Creación diferentes modelos
+close all;
+
 %folders = ["PractFinal\Apple" "PractFinal\BLACKBERRY" "PractFinal\CiscoSystems" "PractFinal\DaewooElectronics" "PractFinal\hp" "PractFinal\IBM" "PractFinal\Intel" "PractFinal\motorola"];
-folders = ["PractFinal\Apple" "PractFinal\NotApple"];
+folders = ["PractFinal\Motorola" "PractFinal\NotMotorola"];
 features = [];
+
+cellSize = 64;
 
 for i = 1:size(folders,2)
     imageFiles = dir(fullfile(folders(i), '*.jpg'));
@@ -11,8 +15,14 @@ for i = 1:size(folders,2)
         featIdx = nFeat + j;
         path = fullfile(folders(i), imageFiles(j).name);
         im = imread(path);
-        im = double(im);
-        feats = extractHOGFeatures(im,'CellSize',[64,64]);
+        im_d = double(rgb2gray(im));
+        %figure; imshow(im_d, []);
+        feats = extractHOGFeatures(im_d,'CellSize',[cellSize, cellSize]);
+
+        %if (i == 3)
+            %figure; imshow(im, []);
+        %end
+
         im_g = rgb2gray(im);
         LBPfeats = extractLBPFeatures(im_g);
         % sFeats = size(feats,2);
@@ -27,37 +37,39 @@ for i = 1:size(folders,2)
     end
 end
 
+%%
+
 % Perform linear discriminant analysis
-ldaModel_apple = fitcdiscr(features(:, 1:end-1), features(:, end));
+ldaModel_apple = fitcdiscr(features(:, 1:end-1), features(:, end), 'discrimType', 'pseudoLinear');
 
 % Predict class labels for the training data
 predictedLabels = predict(ldaModel_apple, features(:, 1:end-1));
 
-svmModel = fitcsvm(features(:, 1:end-1), features(:, end));
-%for multiclass --> fitcecoc
+svmModel = fitcecoc(features(:, 1:end-1), features(:, end));
+%for multiclass --> fitcecoc  fitcsvm
 
 % Make predictions (you can use this on the training set or a new set)
 predictions = predict(svmModel, features(:, 1:end-1));
 
 testdata=[];
-imageFiles = dir(fullfile("PractFinal\extracted_ROIs4", '*.png'));
+imageFiles = dir(fullfile("PractFinal\extracted_ROIs6", '*.png'));
 nFiles = size(imageFiles);
 nFeat = size(testdata,1);
 for j = 1:nFiles
     featIdx = nFeat + j;
-    path = fullfile("PractFinal\extracted_ROIs4", imageFiles(j).name);
+    path = fullfile("PractFinal\extracted_ROIs6", imageFiles(j).name);
     im = imread(path);
-    im = double(im);
-    [feats, vis] = extractHOGFeatures(im,'CellSize',[64,64]);
-    figure, ax=axes; plot(vis), title(ax, 'HOG 64')
-    im_g = rgb2gray(im);
-    LBPfeats = extractLBPFeatures(im_g);
+    im_d = double(im);
+    [feats, vis] = extractHOGFeatures(im_d,'CellSize',[cellSize, cellSize]);
+    figure, ax=axes; plot(vis), title(ax, "HOG " + j);
+    figure, imshow(im); title(j);
+    %im_g = rgb2gray(im);
+    LBPfeats = extractLBPFeatures(im);
     % s1Feats = size(LBPfeats,2);  
     % sFeats = size(feats,2);
     % testdata(featIdx,1:sFeats) = feats;
     % testdata(featIdx,sFeats+1:s1Feats) = LBPfeats;
     combinedFeats = [feats, LBPfeats];
-    combinedFeats(end+1) = i;
     sCombFeats=size(combinedFeats,2);
     testdata(featIdx, 1:sCombFeats) = combinedFeats;
 end
