@@ -21,6 +21,7 @@ function rois = extractROIs(im)
     boxes = regionprops(blobs, 'Boundingbox');
     %figure;imshow(im);title('bounding boxes')
     %for j = 1:size(boxes)
+    %    BB = boxes(j).BoundingBox;
     %    rectangle('Position', [BB(1),BB(2),BB(3),BB(4)],'EdgeColor','r','LineWidth',1) ;
     %end
 
@@ -40,14 +41,18 @@ function rois = extractROIs(im)
         width = min(width, size(im, 2) - x);
         height = min(height, size(im, 1) - y);
     
-        % Extract ROI
-        if width > 0 && height > 0
+       % Extract ROI
+        if (min(width,height) > 75)
             % Extract ROI
             rawRoi = imcrop(im, [x, y, width, height]);
             resizedRoi = imresize(rawRoi, [256, 256]);
             rois{i} = resizedRoi;
+        elseif width > 0 && height > 0
+            rawRoi = imcrop(im, [x, y, width, height]);
+           % outputFileName = fullfile(outputFolder, ['ROI_' num2str(i) '.png']);
+            %imwrite(rawRoi, outputFileName);
         else
-            disp(['Skipping invalid bounding box at index ' num2str(k)]);
+            disp(['Skipping invalid bounding box at index ' num2str(i)]);
         end
     end
 end

@@ -2,25 +2,31 @@ close all;
 clear all;
 
 for i = 1:8
+%for i = 1:1
     I1 = im2gray(imread("PractFinal\complex_background\test0" + i + ".jpg"));
     %I2 = im2gray(imread("IBM\2.jpg"));
+
+
+    %I1 = im2gray(imread("test_H.png"));
     
-    
-    points1 = detectORBFeatures(I1);
+    %detectBRISKFeatures | detectHarrisFeatures | detectMinEigenFeatures | detectFASTFeatures | detectSURFFeatures | detectMSERFeatures | detectKAZEFeatures
+
+    %points1 = detectORBFeatures(I1);
+    points1 = detectBRISKFeatures(I1);
     %points2 = detectORBFeatures(I2);
     
-    %figure;
-    %imshow(I1);
+    figure;
+    imshow(I1);
     title('100 Strongest Point Features from Box Image');
-    %hold on;
-    strongPoints = selectStrongest(points1, 300);
+    hold on;
+    strongPoints = selectStrongest(points1, 20);
     
     [r, c] = size(I1);
     res = false(size(I1));
  
     [cols, rows] = meshgrid(1:c, 1:r);
     for j = 1:size(strongPoints)
-        radius = strongPoints.Scale(j) * 15;
+        radius = strongPoints.Scale(j) * 1;
         circle = ((rows - strongPoints.Location(j, 2)).^2 + (cols - strongPoints.Location(j, 1)).^2) <= radius^2;
         res = res | circle;
     end

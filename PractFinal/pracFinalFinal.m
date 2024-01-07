@@ -1,11 +1,14 @@
 %% Creación de modelos
 basePath = "PractFinal\";
 brands = ["Apple" "Blackberry" "Cisco" "Daewoo" "HP" "IBM" "Intel" "Motorola"];
+%brands = ["Blackberry"];
 models = {};
 
 for i = 1:length(brands)
     features = [];
     folders = [basePath + brands(i); basePath + "Not" +  brands(i)];
+    folders = [basePath + brands(i); basePath + "Not" +  brands(i); basePath + "AllNot"];
+    %folders = [basePath + brands(i)];
 
     for j = 1:length(folders)
         files = dir(fullfile(folders(j), '*.jpg'));
@@ -16,7 +19,7 @@ for i = 1:length(brands)
             path = fullfile(folders(j), files(k).name);
             im = imread(path);
             feats = extractHOGLBPFeatures(im);
-            feats(end+1) = j;
+            feats(end+1) = (j == 1);
             features(featIdx, 1:length(feats)) = feats;
         end
     end
@@ -24,31 +27,71 @@ for i = 1:length(brands)
     models{i} = createModel(features);
 end
 
+%% Get test features
+
+test_feats = getFeatures(basePath + "AllNot");
+test_features = [];
+%test_features(:,2:size(test_feats,2)+1) = test_feats;
+%test_features(:,1) = 0;
+
+test_features(:,:) = test_feats;
+test_features(:,end+1) = 0;
+
+test_features(end+1,end) = 1;
 
 %% Pruebas
 
-testFile = basePath + "complex_background\test08.jpg";
+close all;
+
+n = 39;
+
+testFile = basePath + "complex_background\test" + n + ".jpg";
+
+%testFile = basePath + "Test\1.png";
 im = imread(testFile);
-rois = extractROIs(im);
+
+se = strel('disk',5);
+%im = imclose(im, se);
+
+rois = extractROIs_v2(im);
+
+scores = [];
+results = [];
+
+    %figure;imshow(im);
 
 for i = 1:length(rois)
     roi = rois{i};
-    %figure;imshow(roi);
+    figure;imshow(roi);
+
+    outputFileName = fullfile(basePath + "AllNot", n + "_" + i + ".jpg");
+    %imwrite(roi, outputFileName);
 
     feats = extractHOGLBPFeatures(roi);
     for j = 1:length(models)                                                    
         [res, score] = models{j}(feats);
         results(i, j) = res;
-        scores(i, j) = score(1);
+        scores(i, j) = -score(1);
     end
 end
 
 [m, idx] = max(max(scores));
-if m > 0
+if m > -0.9
     disp("DETECTED: " + brands(idx));
 else
     disp("NO LOGO DETECTED")
 end
 
+%% Get feautres of folder
 
+function features = getFeatures(folder)
+    files = dir(fullfile(folder, '*.jpg'));
+    for k = 1:length(files)
+        featIdx = k;
+        path = fullfile(folder, files(k).name);
+        im = imread(path);
+        feats = extractHOGLBPFeatures(im);
+        features(featIdx, 1:length(feats)) = feats;
+    end
+end
 
