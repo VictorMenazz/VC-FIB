@@ -2,7 +2,7 @@ function predictFunction = createModel(features)
     predictors = features(:, 1:end-1);
     response = features(:, end);
 
-    costMatrix = [0 25; 1 0];
+    costMatrix = [0 20; 1 0];
        
     model = fitcsvm(predictors, response, ...
         'KernelFunction', 'polynomial', ...

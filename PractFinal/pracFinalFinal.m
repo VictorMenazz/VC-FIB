@@ -43,7 +43,7 @@ test_features(end+1,end) = 1;
 
 close all;
 
-n = 39;
+n = 84;
 
 testFile = basePath + "complex_background\test" + n + ".jpg";
 
