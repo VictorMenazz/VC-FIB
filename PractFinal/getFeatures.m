@@ -7,9 +7,9 @@ function features = getFeatures(im)
     features = HOGfeats;
 end
 
-%%%%%%%%%%%%%% OTROS DESCRIPTORES USADOS %%%%%%%%%%%%%%
+%%%%%%%%%%%%%% OTHER USED FEATURES %%%%%%%%%%%%%%
 
-%%% HOG parametrizado %%%
+%%% HOG with parameters %%%
 
 %   HOGfeats = extractHOGFeatures(im_d,'CellSize',[cellSize, cellSize],'BlockSize',[1 1], ...
 %                            'NumBins',9,'BlockOverlap',[0 0]);
@@ -20,22 +20,22 @@ end
 %   LBPfeats = extractLBPFeatures(im_g,'CellSize',[cellSize, cellSize],'Upright',false);
 %   features = [HOGfeats, LBPfeats];
 
-%%% Hist HSV %%%
+%%% Histogram HSV %%%
 
-%   %Convert the image to the LAB color space
+%   % Convert the image to the LAB color space
 %   im_lab = rgb2lab(im);
 %   
-%   %Extract color histogram features from each channel (L, A, B)
+%   % Extract color histogram features from each channel (L, A, B)
 %   histL = imhist(im_lab(:,:,1))';
 %   histA = imhist(im_lab(:,:,2))';
 %   histB = imhist(im_lab(:,:,3))';
 %   
-%   %Concatenate HOG and color histogram features
+%   % Concatenate HOG and color histogram features
 %   features = [HOGfeats, histL, histA, histB];
 
-%%% Hist LPA %%%
+%%% Histogram LPA %%%
 
-%   %Compute histograms for HSV
+%   % Compute histograms for HSV
 %   im_hsv = rgb2hsv(im);
 %   hHist = imhist(im_hsv(:, :, 1));  % Hue histogram
 %   sHist = imhist(im_hsv(:, :, 2));  % Saturation histogram

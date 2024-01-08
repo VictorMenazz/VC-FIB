@@ -72,7 +72,7 @@ testFile = basePath + "complex_background\test" + n + ".jpg";
 %testFile = basePath + "All\" + (n - 1) + ".jpg";
 
 im = imread(testFile);
-rois = extractROIs_v2(im);
+rois = extractROIsMultiPass(im);
 
 scores1 = [];
 scores2 = [];
@@ -85,7 +85,7 @@ for i = 1:length(rois)
     roi = rois{i};
     %figure;imshow(roi);
 
-    feats = extractHOGLBPFeatures(roi);
+    feats = getFeatures(roi);
     for j = 1:length(modelsCubicSVM)                                                    
         [res1, score1] = modelsCubicSVM{j}(feats);
         results1(i, j) = res1;

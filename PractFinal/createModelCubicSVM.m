@@ -1,4 +1,4 @@
-function predictFunction = createModel(features)
+function predictFunction = createModelCubicSVM(features)
     predictors = features(:, 1:end-1);
     response = features(:, end);
 
@@ -11,7 +11,6 @@ function predictFunction = createModel(features)
         'BoxConstraint', 1, ...
         'Cost', costMatrix, ...
         'Standardize', true);
-
 
     predictFunction = @(x) predict(model, x);
 end
