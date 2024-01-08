@@ -1,13 +1,17 @@
 %% Creación de modelos
 basePath = "PractFinal\";
-brands = ["Apple" "Blackberry" "Cisco" "Daewoo" "HP" "IBM" "Intel" "Motorola"];
-%brands = ["Blackberry"];
+brands = ["All" "Apple" "Blackberry" "Cisco" "Daewoo" "HP" "IBM" "Intel" "Motorola"];
+modelsCosts = {[0 1; 15 0], [0 1; 10 0], [0 1; 1 0], [0 1; 5 0], [0 1; 5 0], [0 1; 25 0], [0 1; 2 0], [0 1; 50 0], [0 1; 50 0]};
+%brands = ["All"];
 models = {};
 
 for i = 1:length(brands)
     features = [];
-    folders = [basePath + brands(i); basePath + "Not" +  brands(i)];
+    %folders = [basePath + brands(i); basePath + "Not" +  brands(i)];
     folders = [basePath + brands(i); basePath + "Not" +  brands(i); basePath + "AllNot"];
+    if i == 1 
+        folders = [basePath + brands(i); basePath + "AllNot"];
+    end
     %folders = [basePath + brands(i)];
 
     for j = 1:length(folders)
@@ -24,7 +28,7 @@ for i = 1:length(brands)
         end
     end
 
-    models{i} = createModel(features);
+    models{i} = createModel(features, modelsCosts{i});
 end
 
 %% Get test features
@@ -40,10 +44,13 @@ test_features(:,end+1) = 0;
 test_features(end+1,end) = 1;
 
 %% Pruebas
-
+warning('off')
 close all;
+clc;
 
-n = 39;
+%for n = 1:8
+for n = 1:1
+n = 11;
 
 testFile = basePath + "complex_background\test" + n + ".jpg";
 
@@ -58,11 +65,14 @@ rois = extractROIs_v2(im);
 scores = [];
 results = [];
 
-    %figure;imshow(im);
+%figure;imshow(im);
+
+
+countScore = zeros(length(models), 1);
 
 for i = 1:length(rois)
     roi = rois{i};
-    figure;imshow(roi);
+    %figure;imshow(roi);
 
     outputFileName = fullfile(basePath + "AllNot", n + "_" + i + ".jpg");
     %imwrite(roi, outputFileName);
@@ -73,13 +83,39 @@ for i = 1:length(rois)
         results(i, j) = res;
         scores(i, j) = -score(1);
     end
+
+    if (results(i, 1) == 1)
+        %countScore = countScore + ((scores(i,:) > 0).*((scores(i,:)+1).^3))';
+        countScore = countScore + ((scores(i,:) > 0).*scores(i,:))';
+    end
 end
 
-[m, idx] = max(max(scores));
-if m > -0.9
-    disp("DETECTED: " + brands(idx));
+positiveScores = scores .* (results == 1);
+
+maxCounts = find(countScore(2:end) == max(countScore(2:end)));
+if (length(maxCounts) > 1)
+    valid_scores = scores(results(:,1) == 1, maxCounts + 1);
+    [m, idx] = max(max(valid_scores));
+    disp("DETECTED: " + brands(maxCounts(idx)+1));
 else
-    disp("NO LOGO DETECTED")
+    disp("DETECTED: " + brands(maxCounts + 1));
+end
+
+
+%if (max(results(:,1)) == 1)
+%    valid_scores = scores(results(:,1) == 1, 2:end);
+%    [m, idx] = max(max(valid_scores));
+%    disp("DETECTED: " + brands(idx+1));
+%else
+%    disp("NO LOGO DETECTED")
+%end
+
+
+if m > -0.8
+else
+    
+end
+
 end
 
 %% Get feautres of folder
