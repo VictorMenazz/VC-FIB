@@ -1,0 +1,68 @@
+HOG + LAB
+ - QuadSVM:
+	- Normal: 87.8378%
+	- Complejas: 26.1905%
+ - CubicSVM:
+	- Normal: 87.8378%
+	- Complejas: 42.8571%
+ - Ensamble:
+	- Normal: 64.8649%
+	- Complejas: 30.9524%
+ - MNN:
+	- Normal: 86.4865%
+	- Complejas: 30.9524%
+ - WKNN:
+	- Normal: 86.4865%
+	- Complejas: 25%
+
+HOG + HSV
+ - QuadSVM:
+	- Normal: 87.8378%
+	- Complejas: 34.5238%
+ - CubicSVM:
+	- Normal: 87.8378%
+	- Complejas: 28.5714%
+ - Ensamble:
+	- Normal: 82.4324%
+	- Complejas: 22.619%
+ - MNN:
+	- Normal: 93.2432%
+	- Complejas: 36.9048%
+ - WKNN:
+	- Normal: 79.7297%
+	- Complejas: 27.381%
+
+
+HOG + LBP
+ - QuadSVM:
+	- Normal: 93.2432%
+	- Complejas: 45.2381%
+ - CubicSVM:
+	- Normal: 94.5946%
+	- Complejas: 50%
+ - Ensamble:
+	- Normal: 79.7297%
+	- Complejas: 33.3333%
+ - MNN:
+	- Normal: 93.2432%
+	- Complejas: 48.8095%
+ - WKNN:
+	- Normal: 82.4324%
+	- Complejas:  40.4762%
+
+HOG
+ - QuadSVM:
+	- Normal: 91.8919%
+	- Complejas: 48.8095%
+ - CubicSVM:
+	- Normal: 94.5946%
+	- Complejas: 55.9524%
+ - Ensamble:
+	- Normal: 82.4324%
+	- Complejas: 36.9048%
+ - MNN:
+	- Normal: 90.5405%
+	- Complejas: 50%
+ - WKNN:
+	- Normal: 91.8919%
+	- Complejas: 39.2857%
