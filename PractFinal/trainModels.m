@@ -1,5 +1,5 @@
 function models = trainModels(createModelFunction)
-    basePath = "PractFinal\";
+    basePath = ".\";
     brands = ["Any" "Apple" "Blackberry" "Cisco" "Daewoo" "HP" "IBM" "Intel" "Motorola"];
 
     models = {};

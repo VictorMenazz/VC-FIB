@@ -15,7 +15,7 @@ models = trainModels(@createModelCubicSVM);
 
 %% 2. Test the models
 
-basePath = "PractFinal\";
+basePath = ".\";
 
 brands = ["Nothing" "Apple" "Blackberry" "Cisco" "Daewoo" "HP" "IBM" "Intel" "Motorola"];
 good = 0;

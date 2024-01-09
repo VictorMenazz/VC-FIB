@@ -18,7 +18,7 @@ multi_models = [
 
 %% 2. Test the models
 
-basePath = "PractFinal\";
+basePath = ".\";
 
 brands = ["Nothing" "Apple" "Blackberry" "Cisco" "Daewoo" "HP" "IBM" "Intel" "Motorola"];
 
@@ -70,7 +70,7 @@ for n = 1:78
         else
             detected(k) = 1;
         end
-        
+
         % Compute and display accuracy
         if brands(detected(k)) == labels(n)
             good(k) = good(k) + 1;
