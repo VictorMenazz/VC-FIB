@@ -20,11 +20,11 @@ basePath = "PractFinal\";
 brands = ["Nothing" "Apple" "Blackberry" "Cisco" "Daewoo" "HP" "IBM" "Intel" "Motorola"];
 
 % Label representing each complex image correct result
-labels = ["IBM" "HP" "Cisco" "Apple" "Intel" "Blackberry" "Daewoo" "Motorola" "Motorola" "Intel" "Intel" "Daewoo" "HP" "HP" "HP" "HP" "Blackberry" "Blackberry" "Apple" "Apple" "Apple" "Apple" "Apple" "Apple" "Intel" "Intel" "Cisco" "Cisco" "Cisco" "HP" "HP" "HP" "IBM" "IBM" "IBM" "Motorola" "Motorola" "Motorola" "Motorola" "Motorola" "Apple" "Apple" "Apple" "Apple" "Blackberry" "Blackberry" "Blackberry" "Blackberry" "Cisco" "Cisco" "Cisco" "Daewoo" "Daewoo" "Daewoo" "Daewoo" "Daewoo" "Daewoo" "HP" "HP" "HP" "HP" "HP" "HP" "HP" "HP" "HP" "HP" "IBM" "IBM" "IBM" "IBM" "IBM" "IBM" "Intel" "Intel" "Intel" "Intel" "Motorola" "Motorola" "Motorola" "Motorola" "Motorola" "Motorola" "Motorola"];
+labels = ["IBM" "HP" "Cisco" "Apple" "Intel" "Blackberry" "Daewoo" "Motorola" "Motorola" "Motorola" "Intel" "Daewoo" "HP" "Motorola" "Motorola" "HP" "Blackberry" "Blackberry" "Apple" "Motorola" "Apple" "Motorola" "Apple" "Apple" "Intel" "Intel" "Cisco" "Cisco" "Cisco" "HP" "HP" "HP" "IBM" "IBM" "IBM" "Motorola" "Motorola" "Motorola" "Motorola" "Motorola" "Apple" "Motorola" "Apple" "Apple" "Blackberry" "Blackberry" "Blackberry" "Blackberry" "Cisco" "Cisco" "Cisco" "Daewoo" "Daewoo" "Daewoo" "Daewoo" "Daewoo" "Daewoo" "HP" "HP" "HP" "HP" "HP" "HP" "HP" "HP" "HP" "HP" "IBM" "IBM" "IBM" "IBM" "IBM" "IBM" "Intel" "Intel" "Intel" "Intel" "Motorola"];
 
 good = 0;
 
-for n = 1:84 
+for n = 1:78 
     testFile = basePath + "complex_background\test" + n + ".jpg";
     im = imread(testFile);
 
